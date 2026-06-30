@@ -1,41 +1,88 @@
 #!/usr/bin/env node
 // ponytail: thin LSP client — delegates framing to vscode-jsonrpc, we just route requests
 import { spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { access, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { StreamMessageReader, StreamMessageWriter, createMessageConnection } from 'vscode-jsonrpc/node';
 
+/** @type {{ [marker: string]: string }} */
+const LSP_MAP = {
+  'tsconfig.json': 'typescript-language-server',
+  'package.json': 'typescript-language-server',
+  'pyproject.toml': 'basedpyright-langserver',
+  'setup.py': 'basedpyright-langserver',
+  'Cargo.toml': 'rust-analyzer',
+  'go.mod': 'gopls',
+  'pom.xml': 'jdtls',
+  'build.gradle': 'jdtls',
+  'Gemfile': 'solargraph',
+  'compile_commands.json': 'clangd',
+  'CMakeLists.txt': 'clangd',
+  'composer.json': 'phpactor',
+  'mix.exs': 'elixir-ls',
+  'build.zig': 'zls',
+};
+
+/**
+ * @param {string} root
+ * @param {string | undefined} override
+ * @returns {Promise<string>}
+ */
+async function detectLsp(root, override) {
+  if (override) return override;
+  const checks = Object.keys(LSP_MAP).map(name =>
+    access(resolve(root, name)).then(
+      () => LSP_MAP[name],
+      () => null,
+    ),
+  );
+  const found = (await Promise.all(checks)).filter(Boolean);
+  if (!found.length) {
+    console.error('Error: no recognized project files found in', root);
+    process.exit(1);
+  }
+  return found[0];
+}
+
 const args = process.argv.slice(2);
 if (args.length < 2 || args[0] === '-h' || args[0] === '--help') {
-  console.error(`Usage: lsp-query <server-command> <method> [root] [args...]
+  console.error(`Usage: lsp-query <method> [root] [--lsp-command <cmd>] [args...]
 
-server-command  LSP server binary (e.g. typescript-language-server)
 method          LSP method (e.g. workspace/symbol, textDocument/definition)
 root            Project root directory (default: cwd)
+--lsp-command   Override auto-detected LSP server
 args...         Params as key=value pairs or --raw '{json}'
 
 Examples:
-  lsp-query typescript-language-server workspace/symbol /path/to/project query=Blob
-  lsp-query typescript-language-server workspace/symbol /path/to/project file=src/types.ts
-  lsp-query typescript-language-server textDocument/hover /path/to/project file=src/types.ts line=10 character=5
+  lsp-query workspace/symbol ../project file=src/types.ts
+  lsp-query workspace/symbol ../project query=Blob
+  lsp-query textDocument/hover . file=index.js line=7 character=14
+  lsp-query workspace/symbol --lsp-command typescript-language-server /path
 `);
   process.exit(1);
 }
 
-const [serverCmd, method, rootDir = process.cwd(), ...rest] = args;
+let [method, rootDir = process.cwd(), ...rest] = args;
 const root = resolve(rootDir);
 
-// Parse args into params
-/** @type {{ query?: string, file?: string, textDocument?: { uri: string }, line?: number, character?: number, [key: string]: unknown }} */
+// Parse args
+/** @type {{ lspCommand?: string, query?: string, file?: string, textDocument?: { uri: string }, line?: number, character?: number, [key: string]: unknown }} */
 let params = {};
+let lspCommand = undefined;
 for (const arg of rest) {
-  if (arg.startsWith('--raw ')) {
+  if (arg === '--lsp-command' && rest[rest.indexOf(arg) + 1]) {
+    lspCommand = rest[rest.indexOf(arg) + 1];
+  } else if (arg.startsWith('--raw ')) {
     params = JSON.parse(arg.slice(6));
-  } else if (arg.includes('=')) {
+  } else if (arg.includes('=') && !arg.startsWith('--')) {
     const [key, val] = arg.split('=', 2);
     params[key] = Number.isNaN(Number(val)) ? val : Number(val);
   }
 }
+
+// Auto-detect LSP server
+const serverCmd = await detectLsp(root, lspCommand);
+console.error(`LSP: ${serverCmd}`);
 
 // Spawn server
 const server = spawn(serverCmd, ['--stdio']);
@@ -67,7 +114,7 @@ if (params.file) {
   const absPath = resolve(root, params.file);
   const uri = `file://${absPath}`;
   connection.sendNotification('textDocument/didOpen', {
-    textDocument: { uri, languageId: 'typescript', version: 1, text: readFileSync(absPath, 'utf8') },
+    textDocument: { uri, languageId: 'typescript', version: 1, text: await readFile(absPath, 'utf8') },
   });
   await new Promise(r => setTimeout(r, 1500));
   if (!params.textDocument) params.textDocument = { uri };
@@ -75,8 +122,6 @@ if (params.file) {
 
 // Send the request
 const result = await connection.sendRequest(method, params);
-
-// Output raw JSON
 console.log(JSON.stringify(result));
 
 connection.end();
