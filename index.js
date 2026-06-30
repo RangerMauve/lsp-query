@@ -26,13 +26,14 @@ const [serverCmd, method, rootDir = process.cwd(), ...rest] = args;
 const root = resolve(rootDir);
 
 // Parse args into params
+/** @type {{ query?: string, file?: string, textDocument?: { uri: string }, line?: number, character?: number, [key: string]: unknown }} */
 let params = {};
 for (const arg of rest) {
   if (arg.startsWith('--raw ')) {
     params = JSON.parse(arg.slice(6));
   } else if (arg.includes('=')) {
     const [key, val] = arg.split('=', 2);
-    params[key] = isNaN(val) ? val : Number(val);
+    params[key] = Number.isNaN(Number(val)) ? val : Number(val);
   }
 }
 
