@@ -13,10 +13,10 @@ npm install -g lsp-query
 ## Usage
 
 ```
-lsp-query <method> [root] [--lsp-command <cmd>] [args...]
+lsp-query <method> [--project-root <path>] [--lsp-command <cmd>] [args...]
 ```
 
-Pass params as `key=value` pairs or `--raw '{json}'`.
+Project root defaults to current working directory. Pass params as `key=value` pairs or `--raw '{json}'`.
 
 ## Supported project types
 
@@ -36,24 +36,24 @@ Pass params as `key=value` pairs or `--raw '{json}'`.
 ## Examples
 
 ```bash
-# auto-detect LSP, list symbols
-lsp-query workspace/symbol ../project file=src/types.ts
+# auto-detect LSP from cwd, list symbols
+lsp-query workspace/symbol file=src/types.ts
 
 # search symbols, pipe to jq
-lsp-query workspace/symbol ../comapeo-core file=src/types.ts query=Blob \
-  | jq '.[].name'
+lsp-query workspace/symbol file=src/types.ts query=Blob | jq '.[].name'
 
 # hover info
-lsp-query textDocument/hover . file=index.js line=7 character=14 \
-  | jq '.contents'
+lsp-query textDocument/hover file=index.js line=7 character=14 | jq '.contents'
+
+# target a different project root
+lsp-query workspace/symbol --project-root ../example-project file=src/index.ts
 
 # override LSP server
-lsp-query workspace/symbol --lsp-command rust-analyzer ../rust-project
+lsp-query workspace/symbol --lsp-command rust-analyzer
 
 # count symbols
-lsp-query workspace/symbol . file=index.js | jq length
+lsp-query workspace/symbol file=index.js | jq length
 
 # filter by kind (13 = constant, 12 = function)
-lsp-query workspace/symbol . file=index.js \
-  | jq '[.[] | select(.kind == 12)]'
+lsp-query workspace/symbol file=index.js | jq '[.[] | select(.kind == 12)]'
 ```

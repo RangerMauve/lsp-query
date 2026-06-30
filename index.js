@@ -45,33 +45,36 @@ async function detectLsp(root, override) {
 }
 
 const args = process.argv.slice(2);
-if (args.length < 2 || args[0] === '-h' || args[0] === '--help') {
-  console.error(`Usage: lsp-query <method> [root] [--lsp-command <cmd>] [args...]
+if (args.length < 1 || args[0] === '-h' || args[0] === '--help') {
+  console.error(`Usage: lsp-query <method> [--project-root <path>] [--lsp-command <cmd>] [args...]
 
-method          LSP method (e.g. workspace/symbol, textDocument/definition)
-root            Project root directory (default: cwd)
---lsp-command   Override auto-detected LSP server
-args...         Params as key=value pairs or --raw '{json}'
+method            LSP method (e.g. workspace/symbol, textDocument/definition)
+--project-root    Project root directory (default: cwd)
+--lsp-command     Override auto-detected LSP server
+args...           Params as key=value pairs or --raw '{json}'
 
 Examples:
-  lsp-query workspace/symbol ../project file=src/types.ts
-  lsp-query workspace/symbol ../project query=Blob
-  lsp-query textDocument/hover . file=index.js line=7 character=14
-  lsp-query workspace/symbol --lsp-command typescript-language-server /path
+  lsp-query workspace/symbol file=src/types.ts
+  lsp-query workspace/symbol query=Blob
+  lsp-query textDocument/hover file=index.js line=7 character=14
+  lsp-query workspace/symbol --project-root ../project
+  lsp-query workspace/symbol --lsp-command rust-analyzer
 `);
   process.exit(1);
 }
 
-let [method, rootDir = process.cwd(), ...rest] = args;
-const root = resolve(rootDir);
-
-// Parse args
-/** @type {{ lspCommand?: string, query?: string, file?: string, textDocument?: { uri: string }, line?: number, character?: number, [key: string]: unknown }} */
-let params = {};
+const [method, ...rest] = args;
+let projectRoot = process.cwd();
 let lspCommand = undefined;
-for (const arg of rest) {
-  if (arg === '--lsp-command' && rest[rest.indexOf(arg) + 1]) {
-    lspCommand = rest[rest.indexOf(arg) + 1];
+
+/** @type {{ query?: string, file?: string, textDocument?: { uri: string }, line?: number, character?: number, [key: string]: unknown }} */
+let params = {};
+for (let i = 0; i < rest.length; i++) {
+  const arg = rest[i];
+  if (arg === '--project-root' && rest[i + 1]) {
+    projectRoot = rest[++i];
+  } else if (arg === '--lsp-command' && rest[i + 1]) {
+    lspCommand = rest[++i];
   } else if (arg.startsWith('--raw ')) {
     params = JSON.parse(arg.slice(6));
   } else if (arg.includes('=') && !arg.startsWith('--')) {
@@ -79,6 +82,7 @@ for (const arg of rest) {
     params[key] = Number.isNaN(Number(val)) ? val : Number(val);
   }
 }
+const root = resolve(projectRoot);
 
 // Auto-detect LSP server
 const serverCmd = await detectLsp(root, lspCommand);
