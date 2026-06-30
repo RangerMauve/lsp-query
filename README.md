@@ -16,7 +16,7 @@ npm install -g lsp-query
 lsp-query <method> [file] [--project-root <path>] [--lsp-command <cmd>] [args...]
 ```
 
-Project root defaults to current working directory. The `file` argument can be positional or `file=<path>`. Pass other params as `key=value` pairs or `--raw '{json}'`.
+Project root defaults to current working directory. The `file` argument can be positional or `file=<path>`. Pass other params as `key=value` pairs (use `position.line=7` dot-notation for nested objects) or `--raw '{json}'`.
 
 ## Supported project types
 
@@ -43,7 +43,7 @@ lsp-query workspace/symbol src/types.ts
 lsp-query workspace/symbol src/types.ts query=Blob | jq '.[].name'
 
 # hover info
-lsp-query textDocument/hover index.js line=7 character=14 | jq '.contents'
+lsp-query textDocument/hover index.js position.line=7 position.character=14 | jq '.contents'
 
 # target a different project root
 lsp-query workspace/symbol --project-root ../example-project src/index.ts

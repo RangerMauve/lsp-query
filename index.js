@@ -56,12 +56,13 @@ method            LSP method (e.g. workspace/symbol, textDocument/definition)
 file              Source file to open (positional or file=<path>)
 --project-root    Project root directory (default: cwd)
 --lsp-command     Override auto-detected LSP server
-args...           Params as key=value pairs or --raw '{json}'
+args...           Params as key=value pairs, dot-notation for nested (position.line=7),
+                  or --raw '{json}'
 
 Examples:
   lsp-query workspace/symbol src/types.ts
   lsp-query workspace/symbol src/types.ts query=Blob
-  lsp-query textDocument/hover index.js line=7 character=14
+  lsp-query textDocument/hover index.js position.line=7 position.character=14
   lsp-query workspace/symbol --project-root ../project
   lsp-query workspace/symbol --lsp-command rust-analyzer
 `);
@@ -85,7 +86,19 @@ for (let i = 0; i < rest.length; i++) {
     params = JSON.parse(arg.slice(6));
   } else if (arg.includes('=') && !arg.startsWith('--')) {
     const [key, val] = arg.split('=', 2);
-    params[key] = Number.isNaN(Number(val)) ? val : Number(val);
+    const num = Number.isNaN(Number(val)) ? val : Number(val);
+    if (key.includes('.')) {
+      const parts = key.split('.');
+      /** @type {{ [key: string]: unknown }} */
+      let target = params;
+      for (let j = 0; j < parts.length - 1; j++) {
+        if (!target[parts[j]]) target[parts[j]] = {};
+        target = /** @type {{ [key: string]: unknown }} */ (target[parts[j]]);
+      }
+      target[parts[parts.length - 1]] = num;
+    } else {
+      params[key] = num;
+    }
   } else if (!arg.startsWith('--') && positionalFile === undefined) {
     positionalFile = arg;
   }
