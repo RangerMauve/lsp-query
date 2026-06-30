@@ -1,0 +1,13 @@
+{
+  "name": "lsp-query",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "lsp-query": "./index.mjs"
+  },
+  "dependencies": {
+    "vscode-jsonrpc": "^9.0.1",
+    "vscode-languageserver-protocol": "^3.17.8",
+    "vscode-languageserver-types": "^3.17.8"
+  }
+}
