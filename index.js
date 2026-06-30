@@ -50,17 +50,18 @@ async function detectLsp(root, override) {
 
 const args = process.argv.slice(2);
 if (args.length < 1 || args[0] === '-h' || args[0] === '--help') {
-  console.error(`Usage: lsp-query <method> [--project-root <path>] [--lsp-command <cmd>] [args...]
+  console.error(`Usage: lsp-query <method> [file] [--project-root <path>] [--lsp-command <cmd>] [args...]
 
 method            LSP method (e.g. workspace/symbol, textDocument/definition)
+file              Source file to open (positional or file=<path>)
 --project-root    Project root directory (default: cwd)
 --lsp-command     Override auto-detected LSP server
 args...           Params as key=value pairs or --raw '{json}'
 
 Examples:
-  lsp-query workspace/symbol file=src/types.ts
-  lsp-query workspace/symbol query=Blob
-  lsp-query textDocument/hover file=index.js line=7 character=14
+  lsp-query workspace/symbol src/types.ts
+  lsp-query workspace/symbol src/types.ts query=Blob
+  lsp-query textDocument/hover index.js line=7 character=14
   lsp-query workspace/symbol --project-root ../project
   lsp-query workspace/symbol --lsp-command rust-analyzer
 `);
@@ -70,6 +71,7 @@ Examples:
 const [method, ...rest] = args;
 let projectRoot = process.cwd();
 let lspCommand = undefined;
+let positionalFile = undefined;
 
 /** @type {{ query?: string, file?: string, textDocument?: { uri: string }, line?: number, character?: number, [key: string]: unknown }} */
 let params = {};
@@ -84,8 +86,11 @@ for (let i = 0; i < rest.length; i++) {
   } else if (arg.includes('=') && !arg.startsWith('--')) {
     const [key, val] = arg.split('=', 2);
     params[key] = Number.isNaN(Number(val)) ? val : Number(val);
+  } else if (!arg.startsWith('--') && positionalFile === undefined) {
+    positionalFile = arg;
   }
 }
+if (positionalFile) params.file = positionalFile;
 const root = resolve(projectRoot);
 
 // Auto-detect LSP server
