@@ -76,26 +76,8 @@ if (params.file) {
 // Send the request
 const result = await connection.sendRequest(method, params);
 
-// Format output
-if (Array.isArray(result)) {
-  for (const item of result.slice(0, 50)) {
-    if (item?.location?.uri && item?.name !== undefined) {
-      const uri = item.location.uri.replace('file://', '').replace(root + '/', '');
-      const line = item.location.range?.start?.line ?? 0;
-      console.log(`${String(item.kind ?? '?').padEnd(4)} ${String(item.name).padEnd(40)} ${uri}:${line + 1}`);
-    } else if (item?.uri && item?.range) {
-      const uri = item.uri.replace('file://', '').replace(root + '/', '');
-      console.log(`${uri}:${item.range.start.line + 1}`);
-    } else {
-      console.log(JSON.stringify(item).slice(0, 200));
-    }
-  }
-  if (result.length > 50) console.log(`\n… +${result.length - 50} more`);
-} else if (typeof result === 'object' && result !== null) {
-  console.log(JSON.stringify(result, null, 2));
-} else {
-  console.log(String(result));
-}
+// Output raw JSON
+console.log(JSON.stringify(result));
 
 connection.end();
 server.kill();
