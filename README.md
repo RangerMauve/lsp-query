@@ -20,18 +20,18 @@ Project root defaults to current working directory. Pass params as `key=value` p
 
 ## Supported project types
 
-| Marker file | LSP server |
-|---|---|
-| `tsconfig.json`, `package.json` | `typescript-language-server` |
-| `pyproject.toml`, `setup.py` | `basedpyright-langserver` |
-| `Cargo.toml` | `rust-analyzer` |
-| `go.mod` | `gopls` |
-| `pom.xml`, `build.gradle` | `jdtls` |
-| `Gemfile` | `solargraph` |
-| `compile_commands.json`, `CMakeLists.txt` | `clangd` |
-| `composer.json` | `phpactor` |
-| `mix.exs` | `elixir-ls` |
-| `build.zig` | `zls` |
+| Marker file                               | LSP server                   |
+| ----------------------------------------- | ---------------------------- |
+| `tsconfig.json`, `package.json`           | `typescript-language-server` |
+| `pyproject.toml`, `setup.py`              | `basedpyright-langserver`    |
+| `Cargo.toml`                              | `rust-analyzer`              |
+| `go.mod`                                  | `gopls`                      |
+| `pom.xml`, `build.gradle`                 | `jdtls`                      |
+| `Gemfile`                                 | `solargraph`                 |
+| `compile_commands.json`, `CMakeLists.txt` | `clangd`                     |
+| `composer.json`                           | `phpactor`                   |
+| `mix.exs`                                 | `elixir-ls`                  |
+| `build.zig`                               | `zls`                        |
 
 ## Examples
 

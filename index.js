@@ -3,7 +3,11 @@
 import { spawn } from 'node:child_process';
 import { access, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { StreamMessageReader, StreamMessageWriter, createMessageConnection } from 'vscode-jsonrpc/node';
+import {
+  StreamMessageReader,
+  StreamMessageWriter,
+  createMessageConnection,
+} from 'vscode-jsonrpc/node';
 
 /** @type {{ [marker: string]: string }} */
 const LSP_MAP = {
@@ -15,7 +19,7 @@ const LSP_MAP = {
   'go.mod': 'gopls',
   'pom.xml': 'jdtls',
   'build.gradle': 'jdtls',
-  'Gemfile': 'solargraph',
+  Gemfile: 'solargraph',
   'compile_commands.json': 'clangd',
   'CMakeLists.txt': 'clangd',
   'composer.json': 'phpactor',
@@ -30,11 +34,11 @@ const LSP_MAP = {
  */
 async function detectLsp(root, override) {
   if (override) return override;
-  const checks = Object.keys(LSP_MAP).map(name =>
+  const checks = Object.keys(LSP_MAP).map((name) =>
     access(resolve(root, name)).then(
       () => LSP_MAP[name],
-      () => null,
-    ),
+      () => null
+    )
   );
   const found = (await Promise.all(checks)).filter(Boolean);
   if (!found.length) {
@@ -90,7 +94,7 @@ console.error(`LSP: ${serverCmd}`);
 
 // Spawn server
 const server = spawn(serverCmd, ['--stdio']);
-server.stderr.on('data', c => process.stderr.write(c));
+server.stderr.on('data', (c) => process.stderr.write(c));
 
 const connection = createMessageConnection(
   new StreamMessageReader(server.stdout),
@@ -118,9 +122,14 @@ if (params.file) {
   const absPath = resolve(root, params.file);
   const uri = `file://${absPath}`;
   connection.sendNotification('textDocument/didOpen', {
-    textDocument: { uri, languageId: 'typescript', version: 1, text: await readFile(absPath, 'utf8') },
+    textDocument: {
+      uri,
+      languageId: 'typescript',
+      version: 1,
+      text: await readFile(absPath, 'utf8'),
+    },
   });
-  await new Promise(r => setTimeout(r, 1500));
+  await new Promise((r) => setTimeout(r, 1500));
   if (!params.textDocument) params.textDocument = { uri };
 }
 
