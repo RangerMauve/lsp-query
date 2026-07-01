@@ -1,5 +1,5 @@
 {
-  "name": "lsp-query",
+  "name": "@rangermauve/lsp-query",
   "version": "1.0.0",
   "type": "module",
   "main": "dist/index.d.ts",

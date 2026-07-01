@@ -7,7 +7,7 @@ Auto-detects the LSP server based on project files. Override with `--lsp-command
 Uses `vscode-jsonrpc` for proper JSON-RPC framing.
 
 ```
-npm install -g lsp-query
+npm install -g @rangermauve/lsp-query
 ```
 
 ## Usage
