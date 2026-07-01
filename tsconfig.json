@@ -13,5 +13,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["index.js"]
+  "include": ["index.js", "daemon.js", "test/**/*.js", "eslint.config.js"]
 }

@@ -4,10 +4,22 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
 
-export default defineConfig({
-  files: ['**/*.{js,ts}'],
-  languageOptions: {
-    globals: globals.node,
+export default defineConfig(
+  {
+    ignores: ['dist/'],
   },
-  extends: [js.configs.recommended, tseslint.configs.recommended, eslintPluginPrettierRecommended],
-});
+  {
+    files: ['**/*.{js,ts}'],
+    languageOptions: {
+      globals: globals.node,
+      parserOptions: {
+        projectService: true,
+      },
+    },
+    extends: [
+      js.configs.recommended,
+      tseslint.configs.recommended,
+      eslintPluginPrettierRecommended,
+    ],
+  }
+);

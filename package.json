@@ -7,6 +7,7 @@
   "scripts": {
     "build": "tsc",
     "lint": "eslint --fix .",
+    "test": "npm run lint && npm run build && node --test ./test/*.test.js",
     "format": "prettier --write ."
   },
   "bin": {
