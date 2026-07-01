@@ -24,11 +24,13 @@ if (args.length < 3 || args[0] === '-h' || args[0] === '--help') {
 let projectRoot;
 let lspCommand;
 let socketPath;
+let verbose = false;
 
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--project-root' && args[i + 1]) projectRoot = args[++i];
   if (args[i] === '--lsp-command' && args[i + 1]) lspCommand = args[++i];
   if (args[i] === '--socket' && args[i + 1]) socketPath = args[++i];
+  if (args[i] === '--verbose') verbose = true;
 }
 
 if (!projectRoot || !lspCommand) {
@@ -90,13 +92,13 @@ const server_ = createServer((socket) => {
   clientConn.listen();
 
   socket.on('close', () => {
-    console.error('Client disconnected');
+    if (verbose) console.error('Client disconnected');
   });
 });
 
 server_.listen(socketPath, () => {
   console.log('READY');
-  console.error(`Daemon listening on ${socketPath}`);
+  if (verbose) console.error(`Daemon listening on ${socketPath}`);
 });
 
 // Graceful shutdown

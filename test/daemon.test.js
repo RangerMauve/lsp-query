@@ -116,4 +116,32 @@ describe('daemon', () => {
 
     assert.ok(result.contents, 'hover has contents');
   });
+
+  it('serves two concurrent clients with different requests', async () => {
+    const uri = `file://${resolve(FIXTURES, 'index.ts')}`;
+
+    const [symbols, hover] = await Promise.all([
+      // Client A: workspace/symbol
+      (async () => {
+        const conn = await connectDaemon(socketPath);
+        const result = await conn.sendRequest('workspace/symbol', { query: 'greet' });
+        conn.end();
+        return result;
+      })(),
+      // Client B: textDocument/hover (file already open from earlier tests)
+      (async () => {
+        const conn = await connectDaemon(socketPath);
+        const result = await conn.sendRequest('textDocument/hover', {
+          textDocument: { uri },
+          position: { line: 1, character: 13 },
+        });
+        conn.end();
+        return result;
+      })(),
+    ]);
+
+    assert.ok(Array.isArray(symbols), 'symbols is array');
+    assert.ok(symbols.some((s) => s.name.includes('greet')));
+    assert.ok(hover.contents, 'hover has contents');
+  });
 });
